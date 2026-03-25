@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Cotizador Industrial Laser - Soluciones Industriales Avis</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        :root { --primary: #002d5a; --accent: #007bff; --success: #28a745; --bg: #f8f9fa; }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--bg); padding: 20px; color: #333; }
+        .container { max-width: 1100px; margin: auto; background: white; border-radius: 10px; box-shadow: 0 5px 15px rgba(0,0,0,0.1); display: flex; flex-direction: column; }
+        .header { background: var(--primary); color: white; padding: 20px; border-radius: 10px 10px 0 0; text-align: center; }
+        
+        .main-layout { display: grid; grid-template-columns: 1.2fr 1fr; gap: 20px; padding: 25px; }
+        .panel { padding: 15px; border: 1px solid #eee; border-radius: 8px; }
+        h3 { color: var(--primary); border-bottom: 2px solid var(--accent); padding-bottom: 5px; margin-top: 0; font-size: 1.1rem; }
+
+        /* Selectores Resaltados */
+        .selector-group { display: flex; gap: 8px; margin-bottom: 20px; }
+        .sel-btn { flex: 1; padding: 12px; border: 2px solid #ddd; background: #fff; cursor: pointer; border-radius: 6px; font-weight: bold; transition: 0.3s; }
+        .sel-btn.active { border-color: var(--accent); background: var(--accent); color: white; }
+
+        label { display: block; font-size: 0.8rem; font-weight: bold; margin-bottom: 4px; color: #666; }
+        input, select { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 5px; margin-bottom: 12px; font-size: 0.9rem; }
+        
+        .result-panel { background: #f1f3f5; border-left: 6px solid var(--success); padding: 20px; }
+        .total-row { display: flex; justify-content: space-between; align-items: center; }
+        .price-tag { font-size: 2rem; color: var(--success); font-weight: 800; }
+
+        .btn-calc { background: var(--success); color: white; border: none; padding: 15px; width: 100%; border-radius: 6px; font-size: 1.1rem; cursor: pointer; font-weight: bold; margin-bottom: 10px; }
+        .btn-pdf { background: #dc3545; color: white; border: none; padding: 15px; width: 100%; border-radius: 6px; cursor: pointer; font-weight: bold; width: 100%; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h2>Calculadora de Producción Láser v2.0</h2>
+        <p>Optimizado para Ciudad Juárez | Moneda: MXN</p>
+    </div>
+
+    <div class="main-layout">
+        <div class="left-col">
+            <div class="panel">
+                <label>Nombre del Cliente / Proyecto</label>
+                <input type="text" id="cliente" placeholder="Nombre de la Maquiladora">
+
+                <h3>1. Material y Dimensiones</h3>
+                <div class="selector-group">
+                    <button class="sel-btn" onclick="setMat('Aluminio', 2.7, this)">Aluminio</button>
+                    <button class="sel-btn active" onclick="setMat('Acero al Carbono', 7.85, this)">Acero Carb.</button>
+                    <button class="sel-btn" onclick="setMat('Inoxidable', 8.0, this)">Inox</button>
+                </div>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                    <div>
+                        <label>Grosor (mm)</label>
+                        <input type="number" id="grosor" value="6.35">
+                    </div>
+                    <div>
+                        <label>Precio Material ($/kg)</label>
+                        <input type="number" id="p_kg" value="45">
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                    <div>
+                        <label>Largo Pieza (mm)</label>
+                        <input type="number" id="largo" value="300">
+                    </div>
+                    <div>
+                        <label>Ancho Pieza (mm)</label>
+                        <input type="number" id="ancho" value="300">
+                    </div>
+                </div>
+                <label>% Utilización de Lámina (Aprovechamiento)</label>
+                <input type="number" id="util" value="80">
+            </div>
+        </div>
+
+        <div class="right-col">
+            <div class="panel">
+                <h3>2. Parámetros de Corte y Perforación</h3>
+                <label>Potencia Láser (Watts)</label>
+                <input type="number" id="potencia" value="3000">
+                
+                <label>Longitud de Corte Total (Perímetro mm)</label>
+                <input type="number" id="perimetro" value="1200">
+
+                <label>Número de Barrenos (Piercings)</label>
+                <input type="number" id="barrenos" value="4">
+                
+                <label>Costo por Barreno ($ MXN)</label>
+                <input type="number" id="costo_piercing" value="5">
+
+                <label>Gas de Asistencia</label>
+                <select id="gas">
+                    <option value="45">Oxígeno ($45/hr)</option>
+                    <option value="190">Nitrógeno ($190/hr)</option>
+                    <option value="25">Aire Comprimido ($25/hr)</option>
+                </select>
+
+                <h3>3. Tarifas Operativas</h3>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                    <div>
+                        <label>Mano de Obra ($/hr)</label>
+                        <input type="number" id="mo" value="300">
+                    </div>
+                    <div>
+                        <label>Luz ($/kWh)</label>
+                        <input type="number" id="luz" value="3.5">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="result-panel">
+            <div class="total-row">
+                <div>
+                    <h3>Resumen de Costos</h3>
+                    <p>Peso Est.: <span id="out_peso">0</span> kg | Tiempo Est.: <span id="out_tiempo">0</span> min</p>
+                </div>
+                <div class="price-tag">$<span id="out_total">0.00</span></div>
+            </div>
+        </div>
+
+        <div>
+            <button class="btn-calc" onclick="calcular()">CALCULAR COTIZACIÓN</button>
+            <button class="btn-pdf" onclick="generarPDF()">GENERAR PDF PROFESIONAL</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    let materialActual = "Acero al Carbono";
+    let densidadActual = 7.85;
+
+    function setMat(name, dens, btn) {
+        materialActual = name;
+        densidadActual = dens;
+        document.querySelectorAll('.sel-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+    }
+
+    function calcular() {
+        const grosor = parseFloat(document.getElementById('grosor').value);
+        const largo = parseFloat(document.getElementById('largo').value);
+        const ancho = parseFloat(document.getElementById('ancho').value);
+        const p_kg = parseFloat(document.getElementById('p_kg').value);
+        const util = parseFloat(document.getElementById('util').value) / 100;
+        const perimetro = parseFloat(document.getElementById('perimetro').value);
+        const potencia = parseFloat(document.getElementById('potencia').value);
+        const num_barrenos = parseFloat(document.getElementById('barrenos').value);
+        const costo_p = parseFloat(document.getElementById('costo_piercing').value);
+        const gas_h = parseFloat(document.getElementById('gas').value);
+        const mo_h = parseFloat(document.getElementById('mo').value);
+        const luz_kwh = parseFloat(document.getElementById('luz').value);
+
+        // 1. Costo Material
+        const pesoKg = (largo * ancho * grosor * densidadActual) / 1,000,000;
+        const pesoConScrap = pesoKg / util;
+        const costoMaterial = pesoConScrap * p_kg;
+
+        // 2. Tiempo de Corte (Lógica: a mayor grosor/menor potencia = más tiempo)
+        const velocidad = (potencia / (grosor * 1.8)) * 1.5; // mm/min aproximado
+        const tiempo_min = perimetro / velocidad;
+        const tiempo_hr = tiempo_min / 60;
+
+        // 3. Costos Operativos
+        const costoGas = gas_h * tiempo_hr;
+        const costoLuz = (potencia / 1000 * 1.5) * luz_kwh * tiempo_hr;
+        const costoMO = mo_h * tiempo_hr;
+        const costoTotalBarrenos = num_barrenos * costo_p;
+
+        const total = costoMaterial + costoGas + costoLuz + costoMO + costoTotalBarrenos;
+
+        // Mostrar resultados
+        document.getElementById('out_peso').innerText = pesoConScrap.toFixed(2);
+        document.getElementById('out_tiempo').innerText = tiempo_min.toFixed(2);
+        document.getElementById('out_total').innerText = total.toLocaleString('es-MX', {minimumFractionDigits:2, maximumFractionDigits:2});
+    }
+
+    function generarPDF() {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF();
+        const cliente = document.getElementById('cliente').value || "CLIENTE GENERAL";
+        const total = document.getElementById('out_total').innerText;
+
+        // Encabezado Estilo Industrial
+        doc.setFillColor(0, 45, 90);
+        doc.rect(0, 0, 210, 35, 'F');
+        doc.setTextColor(255, 255, 255);
+        doc.setFontSize(20);
+        doc.text("COTIZACIÓN DE CORTE LÁSER", 15, 22);
+        
+        doc.setTextColor(0,0,0);
+        doc.setFontSize(10);
+        doc.text(`Fecha: ${new Date().toLocaleDateString()}`, 160, 45);
+        doc.setFont("helvetica", "bold");
+        doc.text(`CLIENTE: ${cliente.toUpperCase()}`, 15, 50);
+
+        // Tabla de especificaciones
+        doc.setFontSize(11);
+        doc.setFont("helvetica", "normal");
+        let y = 65;
+        const items = [
+            ["Material:", materialActual],
+            ["Espesor:", document.getElementById('grosor').value + " mm"],
+            ["Dimensiones:", `${document.getElementById('largo').value} x ${document.getElementById('ancho').value} mm`],
+            ["Perímetro de Corte:", document.getElementById('perimetro').value + " mm"],
+            ["Cantidad de Barrenos:", document.getElementById('barrenos').value],
+            ["Tipo de Gas:", document.getElementById('gas').selectedOptions[0].text]
+        ];
+
+        items.forEach(row => {
+            doc.text(row[0], 15, y);
+            doc.text(row[1], 80, y);
+            y += 8;
+        });
+
+        // Recuadro de Total
+        doc.setDrawColor(40, 167, 69);
+        doc.setLineWidth(1);
+        doc.rect(15, y + 10, 180, 20);
+        doc.setFontSize(16);
+        doc.setFont("helvetica", "bold");
+        doc.text(`PRECIO TOTAL FINAL: $${total} MXN`, 40, y + 23);
+
+        // Notas
+        doc.setFontSize(9);
+        doc.setTextColor(100);
+        doc.text("NOTAS:", 15, 260);
+        doc.text("- Precios LAB Ciudad Juárez. Sujetos a cambios por costo de acero.", 15, 265);
+        doc.text("- No incluye IVA.", 15, 270);
+
+        doc.save(`Cotizacion_Laser_${cliente}.pdf`);
+    }
+</script>
+
+</body>
+</html>
